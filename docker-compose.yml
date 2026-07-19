@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  db_analytics:
+    image: mysql:8.0
+    container_name: db_analytics
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootsenha 
+      MYSQL_DATABASE: ecommerce_analytics
+    ports:
+      - "3308:3306"
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    networks:
+      - data-network 
+
+  jupyter-analytics:
+    image: jupyter/datascience-notebook:latest
+    container_name: jupyter-analytics
+    restart: always
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./data:/home/jovyan/work
+    environment:
+      JUPYTER_TOKEN: dados2026
+    command: >
+      bash -c "pip install pymysql && start-notebook.sh"
+    networks:
+      - data-network
+    depends_on:
+      - db_analytics
+
+  api-analytics:
+    image: tiangolo/uvicorn-gunicorn-fastapi:python3.11
+    container_name: api-analytics
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/app
+      - ./data:/app/data
+    command: >
+      bash -c "pip install pandas pymysql cryptography sqlalchemy && uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    networks:
+      - data-network
+    depends_on:
+      - db_analytics
+
+  pipeline-automacao:
+    image: python:3.12-slim
+    container_name: pipeline-automacao
+    restart: always
+    volumes:
+      - ./pipeline:/app
+      - ./data:/app/data
+    command: >
+      bash -c "pip install pandas pymysql cryptography sqlalchemy plotly schedule && python /app/automacao.py"
+    networks:
+      - data-network
+    depends_on:
+      - db_analytics
+
+networks:
+  data-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

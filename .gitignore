@@ -8,3 +8,20 @@ wheels/
 
 # Virtual environments
 .venv
+
+.ipynb_checkpoints/
+
+# Ignorar dados físicos do banco MySQL do Docker
+mysql_data/
+
+# Ignorar o gráfico gerado automaticamente (pois ele muda toda hora)
+data/grafico_faturamento.html
+
+# Ignorar backups automáticos do Jupyter
+.ipynb_checkpoints/
+data/.ipynb_checkpoints/
+
+# Arquivos de ambiente virtuais locais se houver
+.venv/
+__pycache__/
+*.pyc
